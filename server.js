@@ -1,30 +1,35 @@
 import express from "express";
-import mongoose from "mongoose";
 import dotenv from "dotenv";
-import { connectDB } from "./config/db.js";
 import cors from "cors";
-import { auth } from "./config/auth.js";
-import { toNodeHandler } from "better-auth/node"; 
+import { connectDB } from "./config/db.js";
+import { createAuth } from "./config/auth.js";
+import { toNodeHandler } from "better-auth/node";
+import bookRoutes from "./routes/bookRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
+import memberRoutes from "./routes/memberRoutes.js";
+import copyRoutes from "./routes/copyRoutes.js";
 dotenv.config();
+
 const app = express();
 app.use(express.json());
-app.use(cors());
-connectDB();
+
+// CORS
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true
+}));
+
+await connectDB(); // Connect DB first
+
+const auth = createAuth(); // Initialize auth after DB connection
+
+// Better Auth routes
 app.use("/api/auth", toNodeHandler(auth));
 
+app.use("/api/books", bookRoutes); 
+app.use("/api/upload", uploadRoutes);
+app.use("/api/copies", copyRoutes);
+app.use("/api/members", memberRoutes);
+
 const PORT = process.env.PORT || 5000;
-
-
-
-
-app.get("/", (req, res) => {
-    res.send("API is running...");
-});
-app.use((req, res, next) => {
-  console.log(`${req.method} ${req.path}`);
-  next();
-});
-
-app.listen(PORT, ()=>{
-    console.log(`Server is running on port ${PORT}`);
-})
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
