@@ -15,9 +15,9 @@ router.get("/", async (req, res) => {
         { author: { $regex: search, $options: "i" } },
       ];
     }
-    if (genre) {
-      query.genre = genre;
-    }
+   if (genre && genre !== "all") {
+    query.genre = genre;
+  }
 
     const books = await Book.find(query);
     res.status(200).json(books);

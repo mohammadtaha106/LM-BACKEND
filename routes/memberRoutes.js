@@ -83,10 +83,12 @@ router.delete("/:id", async (req, res) => {
         if (!deleteMember) {
             return res.status(404).json({ message: "Member not found" });
         }
-        res.status(200).json({message: "Member deleted successfully"});
+        res.status(200).json({ message: "Member deleted successfully"
+        });
 
     } catch (error) {
         res.status(500).json({ message: "Server Error", error: error.message });
+        console.log(error);
     }
 })
 

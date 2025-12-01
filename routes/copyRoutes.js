@@ -7,21 +7,21 @@ const router = express.Router();
 
 router.post("/", async (req, res) => {
   try {
-    const { book, barcode } = req.body;
+    const { bookId, barcode } = req.body;
 
-    if (!book || !barcode) {
+    if (!bookId || !barcode) {
       return res
         .status(400)
         .json({ message: "Book ID and Barcode are required" });
     }
 
-    const existingBook = await Book.findById(book);
+    const existingBook = await Book.findById(bookId);
     if (!existingBook) {
       return res.status(404).json({ message: "Book not found" });
     }
 
     const newCopy = new Copy({
-      bookId: book,
+      bookId: bookId,
       barcode,
     });
 
@@ -34,15 +34,16 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const copies = await Copy.find().populate("book");
+    const copies = await Copy.find().populate("bookId", "title");
     res.status(200).json({
       message: "Copies fetched successfully",
-      copies
+      copies,
     });
   } catch (error) {
     res.status(500).json({ message: "Server Error", error: error.message });
   }
 });
+
 
 router.get("/:id", async (req, res) => {
     try {
